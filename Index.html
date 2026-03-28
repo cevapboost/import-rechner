@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Auto Import Rechner – Deutschland → Schweiz</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Inter", sans-serif;
+            background: #f5f7fa;
+            color: #222;
+        }
+
+        header {
+            background: linear-gradient(135deg, #0a84ff, #0066cc);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #0a84ff;
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #0a84ff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #0066cc;
+        }
+
+        .result-box {
+            margin-top: 25px;
+            padding: 20px;
+            background: #eef6ff;
+            border-left: 5px solid #0a84ff;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .steps {
+            margin-top: 50px;
+        }
+
+        .step {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid #0a84ff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .step h3 {
+            margin-top: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1><i class="fa-solid fa-car-side"></i> Auto Import Rechner</h1>
+    <p>Berechne die Gesamtkosten für den Import eines Autos von Deutschland in die Schweiz</p>
+</header>
+
+<div class="container">
+    <h2>Importkosten berechnen</h2>
+
+    <div class="input-group">
+        <label>Kaufpreis in Deutschland (EUR)</label>
+        <input type="number" id="price" placeholder="z. B. 18'500">
+    </div>
+
+    <div class="input-group">
+        <label>CO₂‑Emissionen (g/km)</label>
+        <input type="number" id="co2" placeholder="z. B. 120">
+    </div>
+
+    <div class="input-group">
+        <label>Transportkosten (CHF)</label>
+        <input type="number" id="transport" placeholder="z. B. 300">
+    </div>
+
+    <div class="input-group">
+        <label>Wechselkurs EUR → CHF</label>
+        <input type="number" id="rate" value="0.95" step="0.01">
+    </div>
+
+    <button onclick="calculate()">Kosten berechnen</button>
+
+    <div class="result-box" id="result">
+        <h3>Ergebnis</h3>
+        <p id="output"></p>
+    </div>
+</div>
+
+<div class="container steps">
+    <h2>Schritt‑für‑Schritt Anleitung</h2>
+
+    <div class="step">
+        <h3>1. Auto in Deutschland auswählen</h3>
+        <p>Achte auf CoC‑Dokument, Kaufvertrag und Fahrzeugbrief.</p>
+    </div>
+
+    <div class="step">
+        <h3>2. Exportkennzeichen & Versicherung</h3>
+        <p>Für die Überführung benötigst du Kurzzeitkennzeichen.</p>
+    </div>
+
+    <div class="step">
+        <h3>3. Transport in die Schweiz</h3>
+        <p>Selbst fahren oder Spedition – beides ist möglich.</p>
+    </div>
+
+    <div class="step">
+        <h3>4. Schweizer Zoll</h3>
+        <p>Zoll, Automobilsteuer, CO₂‑Abgabe und MWST werden hier berechnet.</p>
+    </div>
+
+    <div class="step">
+        <h3>5. MFK & Typengenehmigung</h3>
+        <p>Einzelprüfung oder CoC‑Dokument vorweisen.</p>
+    </div>
+
+    <div class="step">
+        <h3>6. Versicherung & Einlösen</h3>
+        <p>Versicherung abschliessen, Kontrollschilder holen – fertig.</p>
+    </div>
+</div>
+
+<script>
+function calculate() {
+    const price = Number(document.getElementById("price").value);
+    const co2 = Number(document.getElementById("co2").value);
+    const transport = Number(document.getElementById("transport").value);
+    const rate = Number(document.getElementById("rate").value);
+
+    if (!price || !co2 || !rate) {
+        alert("Bitte alle Felder ausfüllen.");
+        return;
+    }
+
+    const priceCHF = price / rate;
+
+    const zoll = priceCHF * 0.04;
+    const autoSteuer = priceCHF * 0.04;
+    const mwst = (priceCHF + zoll + autoSteuer) * 0.077;
+    const co2Fee = co2 > 95 ? (co2 - 95) * 10 : 0;
+
+    const total = priceCHF + zoll + autoSteuer + mwst + co2Fee + transport;
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("output").innerHTML = `
+        Kaufpreis (CHF): <b>${priceCHF.toFixed(2)}</b><br>
+        Zollabgaben: <b>${zoll.toFixed(2)}</b><br>
+        Automobilsteuer: <b>${autoSteuer.toFixed(2)}</b><br>
+        MWST: <b>${mwst.toFixed(2)}</b><br>
+        CO₂‑Abgabe: <b>${co2Fee.toFixed(2)}</b><br>
+        Transport: <b>${transport.toFixed(2)}</b><br><br>
+        <b>Gesamtkosten: ${total.toFixed(2)} CHF</b>
+    `;
+}
+</script>
+
+</body>
+</html>
